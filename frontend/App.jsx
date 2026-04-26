@@ -142,77 +142,126 @@ export default function App() {
 
   return (
     <main className="container">
-      <h1>ETH Vault Dashboard (Sepolia)</h1>
-      {!isConnected ? (
-        <button onClick={() => connect({ connector: connectors[0] })}>Connect MetaMask</button>
-      ) : (
-        <button onClick={() => disconnect()}>Disconnect {address?.slice(0, 6)}...</button>
-      )}
-      <p>Current wallet chain ID: {chainId ?? "unknown"}</p>
-      {isConnected && !isOnSepolia && (
-        <p>
-          Wrong network detected.{" "}
-          <button onClick={() => switchChain({ chainId: sepoliaChainId })}>Switch to Sepolia</button>
-        </p>
+      <div className="header">
+        <h1>ETH Vault Dashboard</h1>
+        <p>Sepolia Testnet</p>
+      </div>
+
+      <div className="wallet-section">
+        {!isConnected ? (
+          <button onClick={() => connect({ connector: connectors[0] })}>
+            🔗 Connect MetaMask
+          </button>
+        ) : (
+          <button onClick={() => disconnect()}>
+            ❌ Disconnect {address?.slice(0, 6)}...{address?.slice(-4)}
+          </button>
+        )}
+      </div>
+
+      {isConnected && (
+        <div className="network-info">
+          <p>Current wallet chain ID: {chainId ?? "unknown"}</p>
+          {isConnected && !isOnSepolia && (
+            <p>
+              Wrong network detected.{" "}
+              <button onClick={() => switchChain({ chainId: sepoliaChainId })}>
+                🔄 Switch to Sepolia
+              </button>
+            </p>
+          )}
+        </div>
       )}
 
       <section className="card">
-        <h2>Your Vault Position</h2>
-        <p>Principal: {formatEth(principal)} ETH</p>
-        <p>Pending rewards: {formatEth(rewards)} ETH</p>
-        <p>Potential total: {formatEth(potentialTotal)} ETH</p>
+        <h2>💰 Your Vault Position</h2>
+        <p>Principal: <strong>{formatEth(principal)} ETH</strong></p>
+        <p>Pending rewards: <strong>{formatEth(rewards)} ETH</strong></p>
+        <p>Potential total: <strong>{formatEth(potentialTotal)} ETH</strong></p>
       </section>
 
       <section className="card">
-        <h2>Deposit</h2>
-        <input value={depositAmount} onChange={(e) => setDepositAmount(e.target.value)} />
-        <button disabled={isDepositDisabled} onClick={onDeposit}>
-          {isAwaitingWalletSignature
-            ? "Awaiting Signature..."
-            : isAwaitingOnchainConfirmation
-            ? "Confirming..."
-            : "Deposit"}
-        </button>
+        <h2>📥 Deposit ETH</h2>
+        <div className="form-section">
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            value={depositAmount}
+            onChange={(e) => setDepositAmount(e.target.value)}
+            placeholder="Amount in ETH"
+          />
+          <button disabled={isDepositDisabled} onClick={onDeposit}>
+            {isAwaitingWalletSignature
+              ? "✍️ Awaiting Signature..."
+              : isAwaitingOnchainConfirmation
+              ? "⏳ Confirming..."
+              : "💰 Deposit"}
+          </button>
+        </div>
         {isDepositDisabled && <p className="err">{disabledReason}</p>}
         {txHash && (
-          <p>
-            Tx:{" "}
-            <a href={`https://sepolia.etherscan.io/tx/${txHash}`} target="_blank" rel="noreferrer">
-              {txHash.slice(0, 10)}...{txHash.slice(-8)}
-            </a>
-          </p>
+          <div className="tx-status">
+            <p>
+              Transaction:{" "}
+              <a
+                href={`https://sepolia.etherscan.io/tx/${txHash}`}
+                target="_blank"
+                rel="noreferrer"
+                className="tx-link"
+              >
+                {txHash.slice(0, 10)}...{txHash.slice(-8)} ↗️
+              </a>
+            </p>
+          </div>
         )}
         {isSuccess && (
           <p className="ok">
-            Success:{" "}
-            <a href={`https://sepolia.etherscan.io/tx/${txHash}`} target="_blank" rel="noreferrer">
-              View transaction
+            ✅ Success:{" "}
+            <a
+              href={`https://sepolia.etherscan.io/tx/${txHash}`}
+              target="_blank"
+              rel="noreferrer"
+              className="tx-link"
+            >
+              View transaction ↗️
             </a>{" "}
-            <button onClick={() => reset()}>Dismiss</button>
+            <button onClick={() => reset()}>✕ Dismiss</button>
           </p>
         )}
         {(isWriteError || isReceiptError || errorMsg) && (
           <p className="err">
-            Error: {errorMsg || writeError?.shortMessage || receiptError?.message || "Transaction reverted."}
+            ❌ Error: {errorMsg || writeError?.shortMessage || receiptError?.message || "Transaction reverted."}
           </p>
         )}
       </section>
 
       <section className="card">
-        <h2>Withdraw</h2>
-        <input value={withdrawAmount} onChange={(e) => setWithdrawAmount(e.target.value)} />
-        <button disabled={isDepositDisabled} onClick={onWithdraw}>
-          {isAwaitingWalletSignature
-            ? "Awaiting Signature..."
-            : isAwaitingOnchainConfirmation
-            ? "Confirming..."
-            : "Withdraw"}
-        </button>
+        <h2>📤 Withdraw ETH</h2>
+        <div className="form-section">
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            value={withdrawAmount}
+            onChange={(e) => setWithdrawAmount(e.target.value)}
+            placeholder="Amount in ETH"
+          />
+          <button disabled={isDepositDisabled} onClick={onWithdraw}>
+            {isAwaitingWalletSignature
+              ? "✍️ Awaiting Signature..."
+              : isAwaitingOnchainConfirmation
+              ? "⏳ Confirming..."
+              : "💸 Withdraw"}
+          </button>
+        </div>
         {isDepositDisabled && <p className="err">{disabledReason}</p>}
       </section>
 
       {isSuccess && txAction && (
-        <p className="ok">Latest action confirmed: {txAction}</p>
+        <div className="tx-status">
+          <p className="ok">🎉 Latest action confirmed: {txAction}</p>
+        </div>
       )}
     </main>
   );
